@@ -106,6 +106,30 @@ Needs Data Is Exported By Default
     Should Contain    ${ids}    ${needs_json_default}[need_id]
     ...    msg=needs.json carries ${ids}, not the requirement the fixture declares
 
+Architecture View Falls Back To The Cache When The API Is Unreachable
+    [Tags]    architecture    NERD036
+    [Documentation]    A docs build fetches a saved view's rendering from the deployment API;
+    ...    when the API cannot be reached it uses the rendering the docs last cached,
+    ...    draws its PlantUML and inlines its RST output.
+    Test transform    ${architecture_view_cached}
+    ${page}=    Get File    ${architecture_view_cached}[TRANSFORM_OUTPUT]/html/index.html
+    Should Match Regexp    ${page}    <img[^>]+plantuml-[0-9a-f]+\.png
+    Should Contain    ${page}    device-lib-bucket: its content bucket
+    Should Contain    ${page}    robot-view
+    Should Contain    ${page}    aws-customer 0.3.0
+    ${warnings}=    Get File    ${architecture_view_cached}[TRANSFORM_OUTPUT]/logs/html-warnings.log
+    Should Contain    ${warnings}    using the cached rendering
+
+Architecture View Without The API Or A Cache Fails The Build
+    [Tags]    architecture    NERD036
+    [Documentation]    A diagram that cannot be produced must not publish a document without it.
+    Setup Transform Test    ${architecture_view_no_cache}
+    Do transform expecting failure
+    ${log}=    Get File    ${architecture_view_no_cache}[TRANSFORM_OUTPUT]/logs/html.log
+    Should Contain    ${log}    no cached rendering
+    File Should Not Exist    ${architecture_view_no_cache}[TRANSFORM_OUTPUT]/html/index.html
+    Reset Environment Variables
+
 *** Keywords ***
 Test transform
     [Documentation]    Run transform and verify process completes successfully
@@ -133,6 +157,7 @@ Load Environment Variables
     Set Environment Variable    CONFIDENTIALITY_STATEMENT    ${env}[CONFIDENTIALITY_STATEMENT]
     Set Environment Variable    DEFAULT_LOGO    ${env}[DEFAULT_LOGO]
     Set Environment Variable    HMD_DOC_COPYRIGHT    ${env.get("HMD_DOC_COPYRIGHT", "")}
+    Set Environment Variable    HMD_DEPLOYMENT_API_URL    ${env.get("HMD_DEPLOYMENT_API_URL", "")}
 
 Do transform
     [Documentation]    Run transform container with expected volume mounts and env variables
@@ -167,4 +192,4 @@ Check output files
     END
 
 Reset Environment Variables
-    Remove Environment Variable    TRANSFORM_INSTANCE_CONTEXT    TRANSFORM_NID    TRANSFORM_INPUT    TRANSFORM_OUTPUT    VERSION    CONFIDENTIALITY_STATEMENT    DEFAULT_LOGO    HMD_DOC_COPYRIGHT
+    Remove Environment Variable    TRANSFORM_INSTANCE_CONTEXT    TRANSFORM_NID    TRANSFORM_INPUT    TRANSFORM_OUTPUT    VERSION    CONFIDENTIALITY_STATEMENT    DEFAULT_LOGO    HMD_DOC_COPYRIGHT    HMD_DEPLOYMENT_API_URL

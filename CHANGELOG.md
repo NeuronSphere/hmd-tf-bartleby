@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-10-17
+
+- feat: `.. ns-architecture:: <view>` (NERD036, hmd-cli-neuronsphere) draws an architecture view the NeuronSphere deployment service renders. Every build fetches `render_architecture_view/<view>` from `HMD_DEPLOYMENT_API_URL` (optional bearer `HMD_DEPLOYMENT_API_TOKEN`), draws its PlantUML through `uml` with a caption naming the view, template version and model digest, and inlines an RST output with `:include:`. Each fetch is cached in `.ns-architecture-cache/` beside the documents in the repository; an unreachable API falls back to it with a warning, and with no cache the build fails (`ns_architecture_offline = "warn"` to only warn). `test/transform_run.robot` covers the cache fallback and the failure
+
 ## 2026-09-15
 
 ### needs.json is exported by default

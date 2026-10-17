@@ -1,0 +1,13 @@
+{
+  "view_name": "robot-view",
+  "title": "Robot view",
+  "template_name": "aws-customer",
+  "template_version": "0.3.0",
+  "model_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "etag": "1111111111111111111111111111111111111111111111111111111111111111",
+  "rendered_at": "2026-10-17T00:00:00+00:00",
+  "outputs": {
+    "architecture.puml": "@startuml\nrectangle \"device-lib\" as device\nrectangle \"device-lib-bucket\" as bucket\ndevice --> bucket\n@enduml\n",
+    "components.rst": "Components\n----------\n\n* device-lib: the device librarian\n* device-lib-bucket: its content bucket\n"
+  }
+}

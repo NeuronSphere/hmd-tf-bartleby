@@ -198,3 +198,24 @@ needs_json_default = {
     "output_files": ["html/needs.json"],
     "need_id": "BARTLEBY_TEST_REQ_001",
 }
+
+
+# NERD036 (hmd-cli-neuronsphere): the ns-architecture directive. Nothing listens
+# on port 9 of the container's loopback, so the fetch fails at once and the
+# directive must fall back to the cache the docs carry.
+architecture_view_cached = {
+    "TRANSFORM_INSTANCE_CONTEXT": '{"shell": "html"}',
+    "TRANSFORM_NID": "transform-test-reg1-hmd-123456789101",
+    "TRANSFORM_INPUT": "input_files_arch_cached",
+    "TRANSFORM_OUTPUT": "output_files_arch_cached",
+    "DEFAULT_LOGO": "https://neuronsphere.io/hubfs/bartleby_assets/NeuronSphereSwoosh.jpg",
+    "CONFIDENTIALITY_STATEMENT": "",
+    "HMD_DEPLOYMENT_API_URL": "http://127.0.0.1:9/hmd_ms_deployment",
+    "output_files": ["html/index.html"],
+}
+
+architecture_view_no_cache = {
+    **architecture_view_cached,
+    "TRANSFORM_INPUT": "input_files_arch_nocache",
+    "TRANSFORM_OUTPUT": "output_files_arch_nocache",
+}
