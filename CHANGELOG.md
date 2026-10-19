@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-09-18
+
+### A stray NERD002 spec collided with NERD003's requirement ID
+
+- fix: `docs/proposals/NERD002_Managing_datatemplate_templates.rst` had a spec
+  (`Data Templates as external dependencies`) whose `:id:` was
+  `HMD_TF_BARTLEBY_NERD003` — the same ID `NERD003_Diagnosable_Build_Failures.rst`
+  legitimately uses for its own overview requirement. Renamed the NERD002 item to
+  `HMD_TF_BARTLEBY_NERD002_SPEC004`, continuing that document's own spec
+  numbering; its `:links:` target (`HMD_TF_BARTLEBY_NERD002`) was already
+  correct. Found while extending `reqtrace` (in `hmd-cli-bartleby`) to be able to
+  scan `docs/proposals`: the duplicate ID would have surfaced there as a
+  false-positive `broken-link` on every spec in this repository once that
+  scanning is turned on.
+
 ## 2026-09-15
 
 ### needs.json is exported by default

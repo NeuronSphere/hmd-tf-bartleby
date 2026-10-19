@@ -55,7 +55,7 @@ NERD002 Managing Datatemplate Templates
 
 
 .. req:: Data Templates as external dependencies
-    :id: HMD_TF_BARTLEBY_NERD003
+    :id: HMD_TF_BARTLEBY_NERD002_SPEC004
     :links: HMD_TF_BARTLEBY_NERD002
     :status: draft
 
