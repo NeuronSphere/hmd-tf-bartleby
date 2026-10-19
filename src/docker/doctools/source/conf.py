@@ -68,6 +68,9 @@ extensions = [
     "nbsphinx",
     "myst_parser",
     "sphinx_needs",
+    # NERD036: `.. ns-architecture:: <view>` draws a view the deployment
+    # service renders; see hmd_tf_bartleby/ns_architecture.py.
+    "hmd_tf_bartleby.ns_architecture",
 ]
 
 # -- sphinx-needs ------------------------------------------------------------

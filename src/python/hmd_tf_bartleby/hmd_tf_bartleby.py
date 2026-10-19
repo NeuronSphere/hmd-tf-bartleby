@@ -148,6 +148,17 @@ def entry_point():
                         conf_overrides.read_text()
                     )
 
+            # NERD036: the ns-architecture directive caches what it fetches
+            # beside the documents in the repository, not in this temporary
+            # copy, so a later build without the API still has it.
+            os.environ.setdefault(
+                "NS_ARCHITECTURE_CACHE_DIR",
+                str(
+                    (input_content_path / "docs" if docs_exists else input_content_path)
+                    / ".ns-architecture-cache"
+                ),
+            )
+
             logger.info("Copying raw docs..")
             shutil.copytree(
                 src=(
