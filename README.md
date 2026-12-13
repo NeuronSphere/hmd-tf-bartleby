@@ -101,6 +101,31 @@ Setting `html_logo` replaces the logo rather than adding to it: the theme's own
 default steps aside, and the build log says which logo it kept. Note the footer
 renders `©` immediately before your string, so include any spacing you want.
 
+### The shared needs vocabulary
+
+The sphinx-needs vocabulary — need types, statuses, link types and the options
+every need carries — is not defined here. It is owned by the `reqtrace` module in
+`hmd-cli-bartleby` (NERD007 there), and the image generates
+`needs_vocabulary.json` beside `conf.py` from `reqtrace -vocabulary` of the
+release pinned in `src/docker/reqtrace.version`. That file is the only place the
+pin lives; a release of `reqtrace` that changes the vocabulary reaches this image
+by changing it. `REQTRACE_VERSION` overrides it for one build, for trying an
+unreleased commit:
+
+    make image-local REQTRACE_VERSION=<commit>
+
+`conf.py` declares the vocabulary before any manifest config is applied, and a
+missing or unreadable `needs_vocabulary.json` stops the build. A repository's
+`needs_types`, `needs_extra_links`, `needs_fields`, `needs_extra_options` and
+`needs_warnings` add to the shared ones and never replace them: an entry that
+repeats a shared one builds with a notice that it can be removed, and one that
+redefines a shared one fails the build with an error naming the root, the key and
+both values. `needs_statuses` cannot be extended, and statuses are declared as
+the allowed values of the `status` field (sphinx-needs 8 deprecates
+`needs_statuses`), so a status outside the list is reported by sphinx-needs,
+naming the need, and the build still succeeds. Each build writes the vocabulary
+it used beside `needs.json`, where `reqtrace -verify` checks its version.
+
 ### Word and PowerPoint
 
 The `docx` and `pptx` builders convert the rendered documentation with pandoc,

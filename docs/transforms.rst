@@ -41,6 +41,17 @@ Context:
     - Type: directory
     - Default: ``/hmd_transform/input``, ``/hmd_transform/output``
 
+Needs Vocabulary:
++++++++++++++++++
+
+The sphinx-needs vocabulary (need types, statuses, link types and the options
+every need carries) is owned by the ``reqtrace`` module in ``hmd-cli-bartleby``
+(its NERD007). The image generates ``needs_vocabulary.json`` beside ``conf.py``
+from ``reqtrace -vocabulary`` of the release pinned in
+``src/docker/reqtrace.version``, and ``conf.py`` declares it before applying a
+repository's config, which may add to it and never redefine it. The README's
+"The shared needs vocabulary" section has the merge rules.
+
 Project Structure:
 +++++++++++++++++++
 #. Docker:

@@ -20,6 +20,7 @@ from importlib import import_module
 import inspect
 import ast
 import requests
+import shutil
 
 sys.path.insert(0, os.path.abspath("../packages"))
 
@@ -86,6 +87,24 @@ extensions = [
 # A repository that does not want it sets "needs_build_json": false in its
 # manifest config, which is applied after this file runs and wins.
 needs_build_json = True
+
+# The needs vocabulary -- need types, statuses, link types and the options
+# every need carries -- is shared by every repository and owned by the reqtrace
+# module in hmd-cli-bartleby (NERD007). The image writes it beside this file at
+# build time, from `reqtrace -vocabulary` of the release it pins; it is
+# generated and never edited by hand. A missing or unreadable file stops the
+# build: an empty vocabulary would render every repository's needs wrongly
+# without saying so.
+from hmd_tf_bartleby.needs_vocabulary import (  # noqa: E402
+    VOCABULARY_FILE,
+    apply_config as _apply_needs_config,
+    load_vocabulary as _load_needs_vocabulary,
+    shared_settings as _shared_needs_settings,
+)
+
+_needs_vocabulary_path = Path(__file__).resolve().parent / VOCABULARY_FILE
+_needs_vocabulary = _load_needs_vocabulary(_needs_vocabulary_path)
+globals().update(_shared_needs_settings(_needs_vocabulary))
 
 source_suffix = {
     ".rst": "restructuredtext",
@@ -213,7 +232,16 @@ def skip_members(app, what, name, obj, skip, options):
                         return True
 
 
+def _write_needs_vocabulary(app):
+    # The vocabulary this build used goes beside needs.json, so whatever reads
+    # needs.json (reqtrace -verify) can refuse needs rendered with another one.
+    outdir = Path(app.outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(_needs_vocabulary_path, outdir / VOCABULARY_FILE)
+
+
 def setup(app):
+    app.connect("builder-inited", _write_needs_vocabulary)
     if not _disable_default_styles:
         app.add_css_file("styles.css")
     app.connect("autodoc-process-docstring", extra_processing)
@@ -373,13 +401,18 @@ revealjs_script_conf = '{"controls": true}'
 # Apply global style overrides (from $HMD_HOME/bartleby/styles/<shell>/conf_overrides.json)
 _global_conf_overrides_raw = os.environ.get("BARTLEBY_GLOBAL_CONF_OVERRIDES", "{}")
 _global_conf_overrides = json.loads(_global_conf_overrides_raw)
-for key, value in _global_conf_overrides.items():
-    globals()[key] = value
+for _notice in _apply_needs_config(
+    globals(), _global_conf_overrides, "global conf_overrides", _needs_vocabulary
+):
+    print(_notice)
 
-# Apply per-repo config overrides (from manifest.json) — these win over global
+# Apply per-repo config overrides (from manifest.json) — these win over global.
+# The needs vocabulary is the exception: a repository may add to it, never
+# redefine it, and a redefinition stops the build (NERD007).
 extra_config = transform_instance_context.get("config", {})
-for key, value in extra_config.items():
-    globals()[key] = value
+_root_name = transform_instance_context.get("name") or root_doc
+for _notice in _apply_needs_config(globals(), extra_config, _root_name, _needs_vocabulary):
+    print(_notice)
 
 # Sphinx and the theme have separate logo mechanisms, and both were live: this
 # file always set html_theme_options["logo"], which alabaster renders in its

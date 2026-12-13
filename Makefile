@@ -103,6 +103,7 @@ context: $(JAR) $(DEB)
 	cp -R src/python $(CONTEXT)/python
 	cp src/docker/entrypoint.py src/docker/entry_puml.py $(CONTEXT)/
 	cp src/docker/Dockerfile.dev $(CONTEXT)/Dockerfile
+	cp src/docker/reqtrace.version $(CONTEXT)/reqtrace.version
 	cp $(JAR) $(CONTEXT)/plantuml.jar
 	cp $(DEB) $(CONTEXT)/pandoc.deb
 	@# requirements.txt is hand-maintained rather than compiled, and names only
@@ -112,10 +113,15 @@ context: $(JAR) $(DEB)
 	@echo "staged $(CONTEXT) from the working tree"
 
 ## image-local: build $(IMAGE):$(TAG) from the working tree
+#
+# The needs vocabulary comes from the reqtrace release pinned in
+# src/docker/reqtrace.version. To try an unreleased reqtrace, name any version
+# `go install` accepts, such as a pushed commit:
+#   make image-local REQTRACE_VERSION=<commit>
 image-local: context
 	@# Dockerfile.dev deliberately avoids --mount=type=secret so this works with
 	@# the classic builder too — BuildKit and buildx are not installed everywhere.
-	cd $(CONTEXT) && docker build -t $(IMAGE):$(TAG) .
+	cd $(CONTEXT) && docker build $(if $(REQTRACE_VERSION),--build-arg REQTRACE_VERSION=$(REQTRACE_VERSION)) -t $(IMAGE):$(TAG) .
 	@echo
 	@echo "Built $(IMAGE):$(TAG). Use it with:"
 	@echo "    bartleby --image $(IMAGE):$(TAG) html"

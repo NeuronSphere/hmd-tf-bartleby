@@ -1,3 +1,23 @@
+# Stage: the shared needs vocabulary (HMD_CLI_BARTLEBY_NERD007 in hmd-cli-bartleby).
+#
+# The vocabulary is owned by the reqtrace module, not by this image. It is
+# generated here from `reqtrace -vocabulary` of the release pinned in
+# src/docker/reqtrace.version -- the one place the pin lives -- and conf.py
+# reads it. A version that does not resolve, or a reqtrace without
+# -vocabulary, fails the image build.
+#
+# REQTRACE_VERSION overrides the pin for one build, e.g. to try an unreleased
+# reqtrace commit (any version `go install` accepts, such as a commit hash). It
+# is for testing; a release changes reqtrace.version.
+FROM golang:1.25-bookworm AS vocabulary
+ARG REQTRACE_VERSION=
+COPY src/docker/reqtrace.version /reqtrace.version
+RUN set -eu; \
+    version="${REQTRACE_VERSION:-$(tr -d '[:space:]' < /reqtrace.version)}"; \
+    GOBIN=/out go install "github.com/neuronsphere/hmd-cli-bartleby/src/go/reqtrace/cmd/reqtrace@${version}"; \
+    /out/reqtrace -vocabulary > /needs_vocabulary.json; \
+    echo "needs vocabulary from reqtrace ${version}"
+
 # Stage 1: Download build artifacts in a lightweight throwaway image
 FROM python:3.14-slim AS deps
 
@@ -58,6 +78,7 @@ RUN dpkg -i /tmp/pandoc.deb && rm /tmp/pandoc.deb
 
 
 COPY src/docker/doctools /hmd_transform/doctools
+COPY --from=vocabulary /needs_vocabulary.json /hmd_transform/doctools/source/needs_vocabulary.json
 COPY meta-data /meta-data
 COPY src/python /src/python
 COPY src/docker/requirements.txt .

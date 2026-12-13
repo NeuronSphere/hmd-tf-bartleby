@@ -155,3 +155,6 @@ STDOUT
 test/results*/
 test/run-transform.log
 test/output_files*/
+
+# Generated into the image from `reqtrace -vocabulary` (NERD007); never committed.
+src/docker/doctools/source/needs_vocabulary.json

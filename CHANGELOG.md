@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-13
+
+- feat: the shared needs vocabulary (NERD007 in hmd-cli-bartleby, SPEC003–SPEC005).
+  The image writes `needs_vocabulary.json` beside `conf.py` at build time from
+  `reqtrace -vocabulary` of the release pinned in `src/docker/reqtrace.version`
+  (`REQTRACE_VERSION` overrides it for one build). `conf.py` declares the need
+  types, link types, the allowed statuses (as the `status` field's values), a
+  required id and a warning naming any need without a status, before any
+  manifest config; a missing vocabulary stops the build. Manifest `needs_*`
+  config now extends the vocabulary: new entries are added, identical copies
+  build with a notice that they can be removed, and a redefinition fails the
+  build naming the root, key and both values. Each build writes the vocabulary
+  it used beside `needs.json`.
+
 ## 2026-10-17
 
 - feat: `.. ns-architecture:: <view>` (NERD036, hmd-cli-neuronsphere) draws an architecture view the NeuronSphere deployment service renders. Every build fetches `render_architecture_view/<view>` from `HMD_DEPLOYMENT_API_URL` (optional bearer `HMD_DEPLOYMENT_API_TOKEN`), draws its PlantUML through `uml` with a caption naming the view, template version and model digest, and inlines an RST output with `:include:`. Each fetch is cached in `.ns-architecture-cache/` beside the documents in the repository; an unreachable API falls back to it with a warning, and with no cache the build fails (`ns_architecture_offline = "warn"` to only warn). `test/transform_run.robot` covers the cache fallback and the failure
